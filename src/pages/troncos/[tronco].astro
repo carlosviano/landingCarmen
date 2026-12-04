@@ -1,0 +1,142 @@
+---
+// /troncos/<id> — la ficha de un tronco de Navidad.
+//
+// Es la ficha de la carta sin recorte anotado (catalogo/[tarta].astro): el
+// nombre y las fotos a un lado, qué lleva, alérgenos y pedido al otro. Lo que
+// cambia: dos fotos en vez de una (GaleriaTronco) y el pedido con los días
+// de recogida fijos de la campaña en lugar del calendario.
+//
+// Con la campaña apagada no se genera ninguna (y el build redirige la ruta a
+// /catalogo, ver astro.config.mjs).
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/sections/Header.astro";
+import Footer from "@/sections/Footer.astro";
+import BotonVolver from "@/components/BotonVolver.astro";
+import TextoRevelado from "@/components/TextoRevelado.astro";
+import Alergenos from "@/components/catalogo/Alergenos.astro";
+import ListaComponentes from "@/components/catalogo/ListaComponentes.astro";
+import Pedido from "@/components/catalogo/Pedido.astro";
+import GaleriaTronco from "@/components/troncos/GaleriaTronco.astro";
+import { NAVIDAD } from "@/config/navidad";
+import { TRONCOS } from "@/config/troncos";
+import { conFotos, type TroncoConFotos } from "@/lib/troncos";
+
+export function getStaticPaths() {
+  if (!NAVIDAD.activa) return [];
+  return TRONCOS.troncos.map((tronco) => ({
+    params: { tronco: tronco.id },
+    props: { tronco: conFotos(tronco) },
+  }));
+}
+
+interface Props {
+  tronco: TroncoConFotos;
+}
+
+const { tronco } = Astro.props;
+const { tronco: datos } = tronco;
+---
+
+<Layout
+  titulo={datos.nombre}
+  descripcion={datos.descripcion}
+  imagen={tronco.foto}
+>
+  <Header />
+
+  <main class="mx-auto w-full max-w-7xl px-6 pb-15 lg:pb-17">
+    <div class="pt-3 sm:pt-8">
+      <BotonVolver href="/troncos">Ver todos los troncos</BotonVolver>
+    </div>
+
+    <div class="ficha py-6 lg:py-10">
+      {/* El nombre y, debajo, la frase del tronco como subtítulo: en The
+          Seasons y más pequeña. En la columna del texto se perdía. */}
+      <div class="ficha-titulo">
+        <h1 class="titular text-4xl leading-[1.12] text-balance text-rust sm:text-5xl lg:text-[3.1rem]">
+          <TextoRevelado texto={datos.nombre} />
+        </h1>
+        <p data-revelar class="mt-2 titulo text-xl text-black/70 sm:text-2xl">
+          {datos.descripcion}
+        </p>
+      </div>
+
+      <div class="ficha-foto">
+        <GaleriaTronco tronco={tronco} />
+      </div>
+
+      <div class="ficha-info flex flex-col gap-6">
+        {/* Con un solo tamaño el pedido no pinta selector: si no se dice
+            aquí, para cuántos es no sale en ningún sitio de la ficha. */}
+        <p class="dato text-xs text-black/60">
+          Tamaño único · {datos.tamanos[0].personas} personas
+        </p>
+        <ListaComponentes componentes={datos.componentes} />
+        {/* Sin alérgenos todavía, un hueco y no el componente: con la lista
+            vacía diría "no lleva ninguno de los catorce", que es mentira
+            hasta que la clienta los mande. */}
+        {datos.alergenos.length > 0 ? (
+          <Alergenos alergenos={datos.alergenos} />
+        ) : (
+          <p class="rounded-2xl border border-dashed border-rust/40 p-4 text-sm text-rust">
+            [Alérgenos pendientes]
+          </p>
+        )}
+        <Pedido
+          tarta={datos}
+          periodo={TRONCOS.periodo}
+          notaPeriodo={TRONCOS.recogida}
+        />
+      </div>
+    </div>
+  </main>
+
+  <Footer />
+</Layout>
+
+<style>
+  /* Apilado en móvil; en escritorio, fotos a la izquierda y el texto con el
+     pedido a la derecha, con el nombre encima de las fotos. Las mismas
+     medidas que la ficha sin recorte de la carta. */
+  .ficha {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ficha-foto {
+    margin-top: 1.25rem;
+  }
+
+  .ficha-info {
+    margin-top: 1.5rem;
+  }
+
+  @media (min-width: 64rem) {
+    .ficha {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 400px;
+      grid-template-areas:
+        "titulo info"
+        "foto   info";
+      column-gap: 3.5rem;
+      row-gap: 1.875rem;
+    }
+
+    .ficha-titulo {
+      grid-area: titulo;
+      align-self: end;
+    }
+
+    .ficha-foto {
+      grid-area: foto;
+      align-self: start;
+      margin-top: 0;
+    }
+
+    .ficha-info {
+      grid-area: info;
+      align-self: center;
+      margin-top: 0;
+    }
+  }
+</style>

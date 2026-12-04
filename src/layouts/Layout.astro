@@ -1,5 +1,5 @@
 ---
-import { Font } from "astro:assets";
+import { Font, getImage } from "astro:assets";
 import { ClientRouter } from "astro:transitions";
 import AvisoCarga from "@/components/AvisoCarga.astro";
 import AyudaWhatsapp from "@/components/AyudaWhatsapp.astro";
@@ -19,10 +19,35 @@ interface Props {
    * una pantalla de espera y el modal hablaría de una web que aún no está.
    */
   bienvenida?: boolean;
+  /**
+   * La foto de la vista previa al compartir el enlace (WhatsApp, Instagram).
+   * Sin ella, el enlace sale sólo con título y descripción.
+   */
+  imagen?: ImageMetadata;
 }
 
-const { titulo, descripcion = SITE.nombre, bienvenida = true } = Astro.props;
+const {
+  titulo,
+  descripcion = SITE.nombre,
+  bienvenida = true,
+  imagen,
+} = Astro.props;
 const title = titulo ? `${titulo} · ${SITE.nombre}` : SITE.nombre;
+
+// La vista previa necesita la URL ABSOLUTA de la imagen, y la config no tiene
+// `site`. En main es el dominio; en staging y las previews, la URL del
+// despliegue que da Cloudflare en el build; en local, la del servidor.
+const DOMINIO = "https://estimadacarmela.com";
+const base =
+  process.env.CF_PAGES_BRANCH === "main"
+    ? DOMINIO
+    : (process.env.CF_PAGES_URL ?? Astro.url.origin);
+const vistaPrevia = imagen
+  ? new URL(
+      (await getImage({ src: imagen, width: 1200, format: "jpg" })).src,
+      base,
+    ).href
+  : undefined;
 
 // Proyecto web de Adobe Fonts con The Seasons. Es de una cuenta de Creative
 // Cloud que no es de la clienta (ver README, "Tipografía").
@@ -48,6 +73,10 @@ const ADOBE_FONTS = "https://use.typekit.net/gwa1cko.css";
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="description" content={descripcion} />
     <meta name="author" content="Carlos Viano" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:type" content="website" />
+    {vistaPrevia && <meta property="og:image" content={vistaPrevia} />}
     {/* The Seasons: la sirve Adobe (use.typekit.net), que es lo que cubre su
         licencia. Ni se descarga ni va por la API de fuentes de Astro. Trae
         Light, Regular y Bold con sus cursivas; el navegador solo baja los que

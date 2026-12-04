@@ -36,7 +36,21 @@ import type { Tarta } from "@/config/catalogo";
 import { precioVisible } from "@/lib/pedido";
 
 interface Props {
-  tarta: Tarta;
+  /** Un tronco de Navidad también vale: es una `Tarta` sin recorte. */
+  tarta: Omit<Tarta, "recorte">;
+  /** Adónde lleva. Por defecto, su ficha de la carta. */
+  href?: string;
+  /**
+   * El texto de la pastilla sobre la foto. Por defecto "Nueva" en las
+   * tartas `nueva`, y ninguna en las demás. Los troncos llevan "Navidad".
+   */
+  pastilla?: string;
+  /**
+   * Desde lg, la foto deja su 4:5 y se queda con el alto que le sobre a la
+   * tarjeta: para rejillas que tienen que caber en una pantalla (/troncos).
+   * Quien la usa le da a la tarjeta un alto (una fila de grid con `min-h-0`).
+   */
+  rellenar?: boolean;
   /**
    * La foto ya resuelta, o `null` si esta tarta todavía no tiene. La resuelve
    * quien pinta la lista (con `fotoDe`) y no este componente, para no repetir
@@ -71,6 +85,9 @@ interface Props {
 
 const {
   tarta,
+  href,
+  pastilla: pastillaPropia,
+  rellenar = false,
   foto,
   recorte = null,
   numero,
@@ -81,6 +98,7 @@ const {
 
 // Astro pinta la etiqueta que diga la variable si empieza por mayúscula.
 const Titular = nivel === 2 ? "h2" : "h3";
+const pastilla = pastillaPropia ?? (tarta.nueva ? "Nueva" : undefined);
 
 // En la rejilla la tarjeta ocupa media pantalla en móvil y un cuarto de los
 // 1280 del contenedor en escritorio; en la tira de la ficha, 9rem en móvil y
@@ -99,7 +117,7 @@ const SIZES = compacta
 ---
 
 <a
-  href={`/catalogo/${tarta.id}`}
+  href={href ?? `/catalogo/${tarta.id}`}
   class:list={["group flex h-full flex-col", className]}
 >
   {/* El marco es el de la galería del sitio —aspect-[4/5] y rounded-3xl—
@@ -111,7 +129,10 @@ const SIZES = compacta
       LCP; con cortina se retrasaba hasta casi 2s. */}
   <div
     data-revelar="zoom"
-    class="relative aspect-[4/5] overflow-hidden rounded-3xl bg-taupe/15"
+    class:list={[
+      "relative aspect-[4/5] overflow-hidden rounded-3xl bg-taupe/15",
+      rellenar && "lg:aspect-auto lg:min-h-0 lg:flex-1",
+    ]}
   >
     {foto ? (
       <Foto
@@ -146,7 +167,7 @@ const SIZES = compacta
         no como línea sobre el nombre: la tarjeta sigue con UN solo título
         (ver arriba). Rust con texto linen, como los botones: es la única
         masa de color de la rejilla, así que se ve sin gritar. */}
-    {tarta.nueva && (
+    {pastilla && (
       <span
         class:list={[
           "absolute rounded-full bg-rust leyenda text-linen",
@@ -155,7 +176,7 @@ const SIZES = compacta
             : "top-3 left-3 px-3 pt-1.5 pb-[5px] lg:top-3.5 lg:left-3.5",
         ]}
       >
-        Nueva
+        {pastilla}
       </span>
     )}
   </div>
