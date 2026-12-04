@@ -6,7 +6,9 @@
 // La composición es la del lienzo de diseño: cabecera alineada a la izquierda
 // y, debajo, una foto grande de campaña a la izquierda (el banner, recortado
 // en vertical) con las cuatro tarjetas en 2×2 a su derecha. En móvil, la
-// foto arriba y apaisada, y las tarjetas de dos en dos debajo.
+// foto arriba y apaisada, y las tarjetas de dos en dos debajo. Apaisada en
+// 16:10 y centrada: en 4:3 el banner sólo enseñaba dos troncos y medio; así
+// salen los cuatro, los de los lados cortados.
 //
 // Desde lg la página entera cabe en UNA pantalla, sea cual sea su alto: el
 // `main` mide la pantalla menos la cabecera (3.5625rem, la misma cuenta que
@@ -42,7 +44,7 @@ const hasta = fechaLarga(TRONCOS.periodo.hasta).replace(/^[^,]+,\s*/, "");
 // (anchoCubierto) o el navegador baja una versión pequeña y la estira. La
 // caja: media retícula de ancho; de alto, la pantalla menos la cabecera y el
 // bloque del titular (unos 15rem, por lo alto).
-const sizesBanner = `(min-width: 1024px) ${anchoCubierto(banner, "min(40rem, 50vw)", "(100svh - 15rem)")}, ${anchoCubierto(banner, "100vw", "75vw")}`;
+const sizesBanner = `(min-width: 1024px) ${anchoCubierto(banner, "min(40rem, 50vw)", "(100svh - 15rem)")}, ${anchoCubierto(banner, "100vw", "62.5vw")}`;
 ---
 
 <Layout
@@ -67,7 +69,7 @@ const sizesBanner = `(min-width: 1024px) ${anchoCubierto(banner, "min(40rem, 50v
       {/* Zoom y no cortina: en escritorio está en pantalla al cargar. */}
       <div
         data-revelar="zoom"
-        class="relative aspect-[4/3] overflow-hidden rounded-3xl bg-taupe/15 lg:aspect-auto lg:h-full lg:min-h-0"
+        class="relative aspect-[16/10] overflow-hidden rounded-3xl bg-taupe/15 lg:aspect-auto lg:h-full lg:min-h-0"
       >
         <Foto
           src={banner}
@@ -76,13 +78,15 @@ const sizesBanner = `(min-width: 1024px) ${anchoCubierto(banner, "min(40rem, 50v
           sizes={sizesBanner}
           loading="eager"
           decoding="async"
-          class="absolute inset-0 h-full w-full object-cover object-[42%_70%]"
+          class="absolute inset-0 h-full w-full object-cover object-[50%_70%] lg:object-[42%_70%]"
         />
-        {/* Degradado sólo abajo, para que el texto se lea sobre la nieve. */}
-        <div class="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/45 to-transparent"></div>
-        <div class="absolute bottom-6 left-6 lg:bottom-8 lg:left-8">
-          <p class="leyenda text-sand">Hasta el {hasta}</p>
-          <p class="mt-1.5 titulo text-3xl text-linen lg:text-4xl">
+        {/* El texto en rust, donde la foto deja hueco y sin degradado: en
+            escritorio, abajo, sobre la nieve clara (en sand sobre un
+            degradado oscuro no se leía bien); apaisada (móvil), los troncos
+            llenan la mitad de abajo y va arriba, sobre el crema. */}
+        <div class="absolute top-5 left-5 lg:top-auto lg:bottom-8 lg:left-8">
+          <p class="leyenda text-rust">Hasta el {hasta}</p>
+          <p class="mt-1.5 titulo text-2xl text-rust sm:text-3xl lg:text-4xl">
             {TRONCOS.pastilla}
           </p>
         </div>
