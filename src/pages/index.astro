@@ -2,6 +2,8 @@
 import Layout from "../layouts/Layout.astro";
 import Header from "../sections/Header.astro";
 import Hero from "../sections/Hero.astro";
+import HeroNavidad from "../sections/HeroNavidad.astro";
+import { NAVIDAD } from "../config/navidad";
 import Eventos from "../sections/Eventos.astro";
 import Catalogo from "../sections/Catalogo.astro";
 import SobreMi from "../sections/SobreMi.astro";
@@ -12,7 +14,8 @@ import Footer from "../sections/Footer.astro";
 
 <Layout>
   <Header />
-  <Hero />
+  {/* En campaña de Navidad (config/navidad.ts), su hero en lugar del de siempre. */}
+  {NAVIDAD.activa ? <HeroNavidad /> : <Hero />}
   <Catalogo />
   <Eventos />
   <SobreMi />

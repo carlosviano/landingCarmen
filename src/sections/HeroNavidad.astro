@@ -1,0 +1,116 @@
+---
+// El hero de la portada mientras dura la campaña de Navidad
+// (config/navidad.ts): sustituye a Hero.astro, no va encima.
+//
+// El banner son los cuatro troncos en fila sobre nieve, con el tercio de
+// arriba vacío, del crema del fondo. El texto va ahí, centrado y en rust, y
+// la banda lleva ese mismo crema (#f6ece0, medido en el borde del banner)
+// para que la foto no tenga canto: parece que la página entera es la nieve.
+//
+// Pantallas apaisadas desde md, y todas desde lg: el banner apaisado, a todo
+// el ancho, pegado al fondo de la banda del 28% para abajo; si recorta algo
+// es el crema de arriba, nunca los troncos. El texto encima, en el hueco
+// vacío. Se decide por la orientación y no sólo por el ancho: a 950×820 el
+// vertical a todo el ancho no cabía y cortaba la fila de atrás, y en una
+// tableta en vertical (768×1024) el apaisado dejaba un hueco enorme.
+//
+// Móvil y tableta en vertical: el texto arriba y el banner vertical (`bannerMovil`)
+// llenando lo que queda de la banda, con el encuadre al 80% de alto: deja
+// dentro las dos filas de troncos desde un móvil de 375×667 hasta una tableta
+// de 768×1024. Sin versión vertical, el apaisado, que recorta por los lados.
+//
+// El banner es el LCP: zoom y `eager`, nunca cortina (AGENTS.md).
+import Foto from "@/components/Foto.astro";
+import Hero from "@/components/Hero.astro";
+import TextoRevelado from "@/components/TextoRevelado.astro";
+import { HERO_NAVIDAD } from "@/config/navidad";
+import { fotoDe } from "@/lib/fotos";
+
+const banner = fotoDe(HERO_NAVIDAD.banner)!;
+// Sin versión vertical, el móvil tira del banner apaisado.
+const movil = fotoDe(HERO_NAVIDAD.bannerMovil) ?? banner;
+---
+
+<Hero claseBanda="bg-[#f6ece0]" claseFranja="bg-rust">
+  {/* Desde el 28% de la banda hacia abajo y no la banda entera: con la
+      banda entera, en pantallas de 16:10 los troncos subían hasta el botón.
+
+      El banner va SIEMPRE a todo el ancho y pegado abajo, sin object-cover:
+      así salen los cuatro troncos enteros en cualquier pantalla. Con cover,
+      en las de menos proporción (1024×768) llenaba de alto y se comía los
+      troncos de los lados. Si no cabe de alto, lo que sobra se corta por
+      arriba, que es crema; si sobra hueco, queda crema de la banda encima.
+
+      Dos fundidos iguales, porque la línea sale en uno de dos sitios: en el
+      borde de arriba de la FOTO cuando sobra hueco, y en el de la CAJA cuando
+      la foto no cabe y se corta. El que no toca queda sobre crema y no se
+      ve. Cortos y fijos: en pantallas anchas y bajas (1912×847) los troncos
+      llegan casi al borde y uno más largo los velaba. */}
+  <div
+    data-revelar="zoom"
+    class="absolute inset-x-0 top-[28%] bottom-0 hidden overflow-hidden md:landscape:block lg:block"
+  >
+    <div class="absolute inset-x-0 bottom-0">
+      <Foto
+        src={banner}
+        alt={HERO_NAVIDAD.alt}
+        widths={[1024, 1440, 1914]}
+        sizes="100vw"
+        loading="eager"
+        decoding="async"
+        class="block h-auto w-full"
+      />
+      <div class="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#f6ece0] to-transparent"></div>
+    </div>
+    <div class="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#f6ece0] to-transparent"></div>
+  </div>
+
+  <div class="relative mx-auto w-full max-w-7xl px-6 pt-12 pb-8 text-center md:pt-16 lg:pt-[7vh]">
+    <p data-revelar class="antetitulo text-rust">
+      {HERO_NAVIDAD.antetitulo}
+    </p>
+    <h1 class="mt-4 titular text-5xl leading-[1.05] text-balance text-rust sm:text-6xl xl:text-7xl">
+      <TextoRevelado texto={HERO_NAVIDAD.titular} />
+    </h1>
+    <p
+      data-revelar
+      class="mx-auto mt-4 max-w-[34rem] leading-relaxed text-black/70 sm:text-lg"
+    >
+      {HERO_NAVIDAD.entradilla}
+    </p>
+    <div data-revelar class="mt-7">
+      <a
+        href="/troncos"
+        class="inline-block rounded-full bg-rust px-8 py-4 accion text-xs text-linen shadow-lg shadow-black/15 transition-colors duration-300 hover:bg-rust-hondo"
+      >
+        {HERO_NAVIDAD.accion}
+      </a>
+    </div>
+  </div>
+
+  {/* Debajo del texto y no detrás: detrás, en móviles bajos (375×667) el
+      texto y el botón caían encima de los troncos. Se queda con el alto que
+      sobra (flex-1) y recorta desde abajo, que es donde están los troncos;
+      con `min-h-64` en un móvil muy bajo el hero crece antes que esconderlos. */}
+  <div
+    data-revelar="zoom"
+    class="relative min-h-64 flex-1 overflow-hidden md:landscape:hidden lg:hidden"
+  >
+    <Foto
+      src={movil}
+      alt={HERO_NAVIDAD.alt}
+      widths={[430, 860, 1290]}
+      sizes="100vw"
+      loading="eager"
+      decoding="async"
+      class="absolute inset-0 h-full w-full object-cover object-[50%_80%]"
+    />
+    {/* Fundido del crema de la banda a la foto: el borde de arriba del
+        banner no es exactamente ese crema y se leía como una línea. */}
+    <div class="absolute inset-x-0 top-0 h-2/5 bg-gradient-to-b from-[#f6ece0] via-[#f6ece0]/60 to-transparent"></div>
+  </div>
+
+  <p slot="franja" class="text-center dato text-xs text-linen">
+    {HERO_NAVIDAD.franja}
+  </p>
+</Hero>
