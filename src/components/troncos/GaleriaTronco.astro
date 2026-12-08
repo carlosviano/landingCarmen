@@ -1,0 +1,50 @@
+---
+// Las dos fotos de la ficha de un tronco: la de nieve (la misma de su
+// tarjeta, para reconocerlo al llegar) y la real, de cerca, para ver de
+// verdad cómo es.
+//
+// En móvil, un carrusel con scroll-snap: la de nieve llena el ancho y la otra
+// asoma por la derecha, que es lo que dice que hay más. Desde sm, las dos en
+// fila. Sin JS: es scroll nativo.
+//
+// La de nieve es el LCP de la ficha: `eager` y zoom, nunca cortina (AGENTS.md,
+// «Animaciones de entrada»).
+import Foto from "@/components/Foto.astro";
+import type { TroncoConFotos } from "@/lib/troncos";
+
+interface Props {
+  tronco: TroncoConFotos;
+}
+
+const { tronco: t } = Astro.props;
+
+const SIZES =
+  "(min-width: 1024px) 24rem, (min-width: 640px) 45vw, calc(85vw - 1rem)";
+const MARCO =
+  "aspect-[4/5] w-[85%] shrink-0 snap-start overflow-hidden rounded-3xl bg-taupe/15 sm:w-auto";
+---
+
+<div class="-mx-6 flex snap-x snap-mandatory scroll-px-6 gap-3 overflow-x-auto px-6 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0">
+  <div data-revelar="zoom" class={MARCO}>
+    <Foto
+      src={t.foto}
+      alt={t.tronco.alt}
+      widths={[360, 540, 768, 1024]}
+      sizes={SIZES}
+      loading="eager"
+      decoding="async"
+      class="h-full w-full object-cover object-center"
+    />
+  </div>
+  <div class={MARCO}>
+    <Foto
+      src={t.detalle}
+      alt={t.tronco.altDetalle}
+      widths={[360, 540, 768, 1024]}
+      sizes={SIZES}
+      loading="lazy"
+      decoding="async"
+      class="h-full w-full object-cover object-center"
+    />
+  </div>
+</div>

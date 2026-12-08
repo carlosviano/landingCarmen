@@ -17,10 +17,13 @@ const { componentes } = Astro.props;
     {componentes.map((componente) => (
       <li class="leading-snug">
         <span class="font-medium">{componente.etiqueta}</span>
-        <span class="text-sm text-black/65">
-          {" — "}
-          {componente.descripcionCorta}
-        </span>
+        {/* Sin frase (los troncos sólo traen el nombre de la capa), sin raya. */}
+        {componente.descripcionCorta && (
+          <span class="text-sm text-black/65">
+            {" — "}
+            {componente.descripcionCorta}
+          </span>
+        )}
       </li>
     ))}
   </ul>

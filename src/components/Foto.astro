@@ -14,6 +14,11 @@
 // coloca como si fuera hijo directo de quien lo contiene (los `h-full`,
 // `absolute inset-0` y compañía siguen funcionando igual que con <Image>).
 // Las clases y los atributos que se le pasan van al <img>, no al <picture>.
+//
+// `draggable={false}`: sin él, el navegador deja arrastrar cualquier foto
+// (sale una copia fantasma de la imagen pegada al ratón). Con las fotos
+// grandes, como el banner de los troncos, eso además atasca la página. Va
+// antes de los props para que quien lo necesite pueda volver a encenderlo.
 import type { ComponentProps } from "astro/types";
 import { Picture } from "astro:assets";
 
@@ -23,6 +28,7 @@ type Props = ComponentProps<typeof Picture>;
 ---
 
 <Picture
+  draggable={false}
   {...Astro.props}
   formats={["avif", "webp"]}
   fallbackFormat="webp"

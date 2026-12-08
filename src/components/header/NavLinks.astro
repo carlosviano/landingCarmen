@@ -2,6 +2,7 @@
 // Enlaces de navegación. Se usan dos veces con la misma lista pero distinta
 // disposición: en fila en la barra de escritorio y en columna en el panel
 // móvil. De ahí la variante.
+import { NAVIDAD } from "@/config/navidad";
 import { NAV } from "@/config/site";
 
 interface Props {
@@ -24,9 +25,11 @@ const destino = (href: string) =>
 
 const ESTILOS = {
   barra: {
-    lista: "flex items-center gap-8",
+    // Hueco y letra más cortos por debajo de lg: con "Troncos" de más en campaña, a
+    // 768 px la barra no cabía y la página entera se salía por la derecha.
+    lista: "flex items-center gap-4 lg:gap-8",
     enlace:
-      "group relative accion text-sm text-sand/80 transition-colors hover:text-white",
+      "group relative accion text-xs lg:text-sm text-sand/80 transition-colors hover:text-white",
   },
   panel: {
     lista: "flex flex-col gap-1",
@@ -36,10 +39,16 @@ const ESTILOS = {
 } as const;
 
 const estilo = ESTILOS[variant];
+
+// En campaña de Navidad, "Troncos" va el primero. Se añade aquí y no en NAV
+// porque site.ts entra en la huella de la carta en PDF.
+const enlaces = NAVIDAD.activa
+  ? [{ label: "Troncos", href: "/troncos" }, ...NAV]
+  : NAV;
 ---
 
 <ul class:list={[estilo.lista, className]}>
-  {NAV.map((item) => (
+  {enlaces.map((item) => (
     <li>
       <a href={destino(item.href)} class={estilo.enlace}>
         {item.label}

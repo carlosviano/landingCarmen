@@ -16,6 +16,10 @@
 // La fecha va en el calendario compartido (formulario/Calendario.astro), con
 // los días que no son laborables o no llegan a la antelación apagados.
 //
+// Con `periodo` (los troncos de Navidad) el calendario sólo deja elegir los
+// días de recogida de la campaña (lib/periodoPedido.ts) y la fecha pasa a
+// llamarse "día de recogida".
+//
 // Los controles visten las clases de formulario/estilos.ts, las mismas que la
 // solicitud de eventos: los dos formularios tienen que parecer uno.
 import { Icon } from "astro-icon/components";
@@ -31,13 +35,26 @@ import type { Tarta } from "@/config/catalogo";
 import { AYUDA_WHATSAPP } from "@/config/errores";
 import { PEDIDO } from "@/config/pedido";
 import { LEGALES_PUBLICADOS } from "@/config/site";
-import { mensajePedido, precioVisible } from "@/lib/pedido";
+import {
+  mensajePedido,
+  precioVisible,
+  TARTA,
+  type Producto,
+} from "@/lib/pedido";
+import type { Periodo } from "@/lib/periodoPedido";
 
 interface Props {
-  tarta: Tarta;
+  /** Lo único que el pedido usa de una tarta (un tronco también lo tiene). */
+  tarta: Pick<Tarta, "nombre" | "tamanos">;
+  /** Días de recogida acotados. Sin él, cualquier laborable con antelación. */
+  periodo?: Periodo;
+  /** La nota debajo del calendario cuando hay `periodo`. */
+  notaPeriodo?: string;
+  /** Cómo lo nombra el mensaje de WhatsApp. Por defecto, "tarta". */
+  producto?: Producto;
 }
 
-const { tarta } = Astro.props;
+const { tarta, periodo, notaPeriodo, producto = TARTA } = Astro.props;
 const [primero] = tarta.tamanos;
 
 // Con un solo tamaño no hay nada que elegir, así que no se pinta el selector.
@@ -47,7 +64,9 @@ const conSelector = tarta.tamanos.length > 1;
 
 <form
   data-pedido
+  data-periodo={periodo ? JSON.stringify(periodo) : undefined}
   data-nombre={tarta.nombre}
+  data-producto={JSON.stringify(producto)}
   data-personas={primero.personas}
   data-precio={primero.precio}
   novalidate
@@ -129,20 +148,22 @@ const conSelector = tarta.tamanos.length > 1;
 
     <div class="flex min-w-0 flex-col gap-2">
       <span id="pedido-fecha-etiqueta" class={ETIQUETA}>
-        Fecha de entrega
+        {periodo ? "Día de recogida" : "Fecha de entrega"}
       </span>
       <Calendario
         id="pedido-fecha"
         nombre="fecha"
         etiquetaId="pedido-fecha-etiqueta"
         descripcionId="pedido-fecha-nota"
-        titulo="Elegir fecha de entrega"
+        titulo={periodo ? "Elegir día de recogida" : "Elegir fecha de entrega"}
       />
     </div>
   </div>
 
   <p id="pedido-fecha-nota" class="-mt-1.5 text-xs text-black/60">
-    De lunes a viernes, con {PEDIDO.antelacion} de antelación.
+    {periodo && notaPeriodo
+      ? notaPeriodo
+      : `De lunes a viernes, con ${PEDIDO.antelacion} de antelación.`}
   </p>
 
   {/* El precio va AQUÍ, al lado del botón, y no arriba con el nombre: depende
@@ -164,7 +185,7 @@ const conSelector = tarta.tamanos.length > 1;
         botón que te saca de la página tiene que decir a dónde te lleva. */}
     <a
       data-cta
-      href={PEDIDO.enlace(mensajePedido(tarta.nombre))}
+      href={PEDIDO.enlace(mensajePedido(tarta.nombre, {}, producto))}
       target="_blank"
       rel="noopener noreferrer"
       class={`${BOTON} flex-1 sm:flex-none`}
@@ -233,14 +254,28 @@ const conSelector = tarta.tamanos.length > 1;
     mensajePedido,
     precioVisible,
     problemaFecha,
+    TARTA,
+    type Producto,
   } from "@/lib/pedido";
   import { alCargarPagina } from "@/lib/pagina";
+  import {
+    dentroDelPeriodo,
+    primeraDelPeriodo,
+    problemaFechaPeriodo,
+    type Periodo,
+  } from "@/lib/periodoPedido";
 
   alCargarPagina(() => {
     for (const form of document.querySelectorAll<HTMLFormElement>(
       "[data-pedido]",
     )) {
       const nombre = form.dataset.nombre ?? "";
+      const producto = form.dataset.producto
+        ? (JSON.parse(form.dataset.producto) as Producto)
+        : TARTA;
+      const periodo = form.dataset.periodo
+        ? (JSON.parse(form.dataset.periodo) as Periodo)
+        : undefined;
       const cantidad = form.querySelector<HTMLInputElement>("[data-cantidad]");
       const fecha = form.querySelector<HTMLInputElement>(
         "[data-calendario-valor]",
@@ -272,11 +307,15 @@ const conSelector = tarta.tamanos.length > 1;
         const { personas, precio } = tamano().dataset;
         total.textContent = precioVisible(Number(precio) * unidades());
         cta.href = PEDIDO.enlace(
-          mensajePedido(nombre, {
-            personas,
-            cantidad: unidades(),
-            fecha: fecha.value || undefined,
-          }),
+          mensajePedido(
+            nombre,
+            {
+              personas,
+              cantidad: unidades(),
+              fecha: fecha.value || undefined,
+            },
+            producto,
+          ),
         );
       };
 
@@ -298,8 +337,11 @@ const conSelector = tarta.tamanos.length > 1;
       });
 
       const calendario = montarCalendario(form, {
-        primera: () => aISO(fechaMinima()),
-        elegible: esLaborable,
+        primera: () =>
+          periodo ? primeraDelPeriodo(periodo) : aISO(fechaMinima()),
+        elegible: periodo
+          ? (dia) => dentroDelPeriodo(periodo, dia)
+          : esLaborable,
         alElegir: () => avisar(null),
       });
 
@@ -309,7 +351,9 @@ const conSelector = tarta.tamanos.length > 1;
       // Sin fecha válida no se abre WhatsApp: se explica por qué y se abre el
       // calendario para elegir otra.
       cta.addEventListener("click", (evento) => {
-        const problema = problemaFecha(fecha.value);
+        const problema = periodo
+          ? problemaFechaPeriodo(fecha.value, periodo)
+          : problemaFecha(fecha.value);
         if (problema) {
           evento.preventDefault();
           // Que este clic no llegue al "clic fuera" que cierra el calendario.

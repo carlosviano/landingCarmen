@@ -4,6 +4,9 @@ import { defineConfig, envField, fontProviders } from "astro/config";
 import tailwindcss from "@tailwindcss/vite";
 import icon from "astro-icon";
 import { cartaAlDia } from "./scripts/huella-carta.mjs";
+import { appendFile, rm } from "node:fs/promises";
+import { NAVIDAD } from "./src/config/navidad.ts";
+import { campanaCaducada, pendientesTroncos } from "./src/lib/navidad.ts";
 
 // La carta en PDF (public/carta-estimada-carmela.pdf) no se genera en el
 // build: la imprime `npm run carta` en local (ver AGENTS.md, «La carta en
@@ -23,9 +26,53 @@ const avisoCartaPdf = {
   },
 };
 
+// La campaña de Navidad (src/config/navidad.ts) en el build:
+//
+//   - En `main`, con la campaña encendida, el build FALLA si a los troncos
+//     les queda algún dato de relleno ("[...]", precio 0, sin alérgenos...).
+//     Staging y las previews lo enseñan para que la clienta lo vea; a
+//     producción no llega.
+//   - Si `hasta` ya pasó y sigue encendida, avisa: toca el PR de apagarla.
+//   - Apagada, /troncos y /troncos/<id> redirigen a /catalogo: los enlaces
+//     que circulan por WhatsApp no acaban en un 404. Se quita además el
+//     listado del build (/troncos no tiene getStaticPaths que lo frene).
+/** @type {import("astro").AstroIntegration} */
+const campanaNavidad = {
+  name: "campana-navidad",
+  hooks: {
+    "astro:build:start": async ({ logger }) => {
+      if (!NAVIDAD.activa) return;
+
+      if (campanaCaducada())
+        logger.warn(
+          `La campaña de Navidad acabó el ${NAVIDAD.hasta} y sigue activa: ponla a false en src/config/navidad.ts.`,
+        );
+
+      const pendientes = pendientesTroncos();
+      if (pendientes.length === 0) return;
+      const lista = pendientes.map((p) => `  - ${p}`).join("\n");
+      if (process.env.CF_PAGES_BRANCH === "main")
+        throw new Error(
+          `Los troncos de Navidad tienen datos de relleno y esto es main:\n${lista}`,
+        );
+      logger.warn(`Los troncos de Navidad tienen datos de relleno:\n${lista}`);
+    },
+    "astro:build:done": async ({ dir }) => {
+      if (NAVIDAD.activa) return;
+
+      await rm(new URL("troncos/", dir), { recursive: true, force: true });
+      await appendFile(
+        new URL("_redirects", dir),
+        "\n# Campaña de Navidad apagada (src/config/navidad.ts).\n" +
+          "/troncos /catalogo 302\n/troncos/* /catalogo 302\n",
+      );
+    },
+  },
+};
+
 // https://astro.build/config
 export default defineConfig({
-  integrations: [icon(), avisoCartaPdf],
+  integrations: [icon(), avisoCartaPdf, campanaNavidad],
 
   // La web usa DOS fuentes y solo dos (el sistema entero está en
   // src/styles/global.css, "Tipografía"):

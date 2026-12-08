@@ -1,0 +1,128 @@
+---
+// /troncos — los troncos de Navidad, sólo mientras dura la campaña
+// (config/navidad.ts). Apagada, el build quita esta página y la redirige a
+// /catalogo (astro.config.mjs).
+//
+// La composición es la del lienzo de diseño: cabecera alineada a la izquierda
+// y, debajo, una foto grande de campaña a la izquierda (el banner, recortado
+// en vertical) con las cuatro tarjetas en 2×2 a su derecha. En móvil, la
+// foto arriba y apaisada, y las tarjetas de dos en dos debajo. Apaisada en
+// 16:10 y centrada: en 4:3 el banner sólo enseñaba dos troncos y medio; así
+// salen los cuatro, los de los lados cortados.
+//
+// Desde lg la página entera cabe en UNA pantalla, sea cual sea su alto: el
+// `main` mide la pantalla menos la cabecera (3.5625rem, la misma cuenta que
+// components/Hero.astro), la rejilla se queda con lo que sobre (`flex-1
+// min-h-0`) y las fotos de las tarjetas encogen con ella (`rellenar`). En
+// móvil no: cuatro tarjetas y la foto no caben en 932 px, y se hace scroll.
+//
+// Las tarjetas son las de la carta (TarjetaTarta) con la foto de nieve y la
+// pastilla "Navidad". La foto grande no es un enlace: no lleva a ningún
+// tronco en concreto.
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/sections/Header.astro";
+import Footer from "@/sections/Footer.astro";
+import Foto from "@/components/Foto.astro";
+import TarjetaTarta from "@/components/catalogo/TarjetaTarta.astro";
+import TextoRevelado from "@/components/TextoRevelado.astro";
+import { HERO_NAVIDAD } from "@/config/navidad";
+import { TRONCOS } from "@/config/troncos";
+import { fotoDe } from "@/lib/fotos";
+import { ANCHOS_GRANDES, anchoCubierto } from "@/lib/imagenes";
+import { fechaLarga } from "@/lib/pedido";
+import { troncosConFotos } from "@/lib/troncos";
+
+const troncos = troncosConFotos();
+const banner = fotoDe(HERO_NAVIDAD.banner)!;
+// "martes, 6 de enero" → "6 de enero": aquí sobra el día de la semana.
+// El último día de recogida, no el de la campaña: es lo que le importa a
+// quien pide.
+const hasta = fechaLarga(TRONCOS.periodo.hasta).replace(/^[^,]+,\s*/, "");
+
+// La entradilla en trozos, con las fechas (TRONCOS.destacados) marcadas para
+// ir en negrita: es lo primero que busca quien quiere un tronco. Los trozos
+// impares son los destacados.
+const escapar = (texto: string) => texto.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const trozosEntradilla = TRONCOS.entradilla.split(
+  new RegExp(`(${TRONCOS.destacados.map(escapar).join("|")})`),
+);
+
+// La foto grande es un recorte del banner apaisado con object-cover: se pinta
+// mucho más ancha que su caja, así que el `sizes` tiene que decir ese ancho
+// (anchoCubierto) o el navegador baja una versión pequeña y la estira. La
+// caja: media retícula de ancho; de alto, la pantalla menos la cabecera y el
+// bloque del titular (unos 15rem, por lo alto).
+const sizesBanner = `(min-width: 1024px) ${anchoCubierto(banner, "min(40rem, 50vw)", "(100svh - 15rem)")}, ${anchoCubierto(banner, "100vw", "62.5vw")}`;
+---
+
+<Layout
+  titulo={TRONCOS.titulo}
+  descripcion={TRONCOS.entradilla}
+  imagen={troncos[0]?.foto}
+>
+  <Header />
+
+  <main class="mx-auto flex w-full max-w-7xl flex-col px-6 pt-14 pb-15 md:pt-20 lg:h-[calc(100svh-3.5625rem)] lg:pt-10 lg:pb-10">
+    <p data-revelar class="antetitulo text-rust">
+      {TRONCOS.antetitulo}
+    </p>
+    <h1 class="mt-3.5 titular text-4xl leading-tight sm:text-5xl lg:text-[3.25rem]">
+      <TextoRevelado texto={TRONCOS.titulo} />
+    </h1>
+    <p data-revelar class="mt-4 max-w-[46ch] leading-relaxed text-black/62">
+      {trozosEntradilla.map((trozo, i) =>
+        i % 2 ? (
+          <strong class="font-semibold text-black/85">{trozo}</strong>
+        ) : (
+          trozo
+        ),
+      )}
+    </p>
+
+    <div class="mt-10 grid gap-x-4 gap-y-11 sm:gap-x-6 md:mt-12 lg:mt-8 lg:min-h-0 lg:flex-1 lg:grid-cols-2 lg:gap-x-7">
+      {/* Zoom y no cortina: en escritorio está en pantalla al cargar. */}
+      <div
+        data-revelar="zoom"
+        class="relative aspect-[16/10] overflow-hidden rounded-3xl bg-taupe/15 lg:aspect-auto lg:h-full lg:min-h-0"
+      >
+        <Foto
+          src={banner}
+          alt=""
+          widths={ANCHOS_GRANDES}
+          sizes={sizesBanner}
+          loading="eager"
+          decoding="async"
+          class="absolute inset-0 h-full w-full object-cover object-[50%_70%] lg:object-[42%_70%]"
+        />
+        {/* El texto en rust, donde la foto deja hueco y sin degradado: en
+            escritorio, abajo, sobre la nieve clara (en sand sobre un
+            degradado oscuro no se leía bien); apaisada (móvil), los troncos
+            llenan la mitad de abajo y va arriba, sobre el crema. */}
+        <div class="absolute top-5 left-5 lg:top-auto lg:bottom-8 lg:left-8">
+          <p class="leyenda text-rust">Hasta el {hasta}</p>
+          <p class="mt-1.5 titulo text-2xl text-rust sm:text-3xl lg:text-4xl">
+            {TRONCOS.pastilla}
+          </p>
+        </div>
+      </div>
+
+      <ul class="grid grid-cols-2 gap-x-4 gap-y-11 sm:gap-x-6 lg:min-h-0 lg:grid-rows-2 lg:gap-x-7 lg:gap-y-6">
+        {troncos.map(({ tronco, foto }, i) => (
+          <li class="lg:min-h-0">
+            <TarjetaTarta
+              rellenar
+              tarta={tronco}
+              foto={foto}
+              href={`/troncos/${tronco.id}`}
+              pastilla={TRONCOS.pastilla}
+              numero={i + 1}
+              nivel={2}
+            />
+          </li>
+        ))}
+      </ul>
+    </div>
+  </main>
+
+  <Footer />
+</Layout>
