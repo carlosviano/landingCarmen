@@ -40,7 +40,7 @@ export const TRONCOS = {
   pastilla: "Navidad",
   /**
    * Los días que se pueden recoger: del 10 al 31 de diciembre, de lunes a
-   * viernes como siempre, y con la antelación de siempre (PEDIDO). El 25,
+   * viernes como siempre, y sin antelación (lib/periodoPedido.ts). El 25,
    * cerrado. El calendario del pedido sólo deja elegir estos.
    */
   periodo: {
