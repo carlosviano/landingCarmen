@@ -39,6 +39,14 @@ const banner = fotoDe(HERO_NAVIDAD.banner)!;
 // quien pide.
 const hasta = fechaLarga(TRONCOS.periodo.hasta).replace(/^[^,]+,\s*/, "");
 
+// La entradilla en trozos, con las fechas (TRONCOS.destacados) marcadas para
+// ir en negrita: es lo primero que busca quien quiere un tronco. Los trozos
+// impares son los destacados.
+const escapar = (texto: string) => texto.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const trozosEntradilla = TRONCOS.entradilla.split(
+  new RegExp(`(${TRONCOS.destacados.map(escapar).join("|")})`),
+);
+
 // La foto grande es un recorte del banner apaisado con object-cover: se pinta
 // mucho más ancha que su caja, así que el `sizes` tiene que decir ese ancho
 // (anchoCubierto) o el navegador baja una versión pequeña y la estira. La
@@ -62,7 +70,13 @@ const sizesBanner = `(min-width: 1024px) ${anchoCubierto(banner, "min(40rem, 50v
       <TextoRevelado texto={TRONCOS.titulo} />
     </h1>
     <p data-revelar class="mt-4 max-w-[46ch] leading-relaxed text-black/62">
-      {TRONCOS.entradilla}
+      {trozosEntradilla.map((trozo, i) =>
+        i % 2 ? (
+          <strong class="font-semibold text-black/85">{trozo}</strong>
+        ) : (
+          trozo
+        ),
+      )}
     </p>
 
     <div class="mt-10 grid gap-x-4 gap-y-11 sm:gap-x-6 md:mt-12 lg:mt-8 lg:min-h-0 lg:flex-1 lg:grid-cols-2 lg:gap-x-7">

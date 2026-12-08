@@ -35,7 +35,12 @@ import type { Tarta } from "@/config/catalogo";
 import { AYUDA_WHATSAPP } from "@/config/errores";
 import { PEDIDO } from "@/config/pedido";
 import { LEGALES_PUBLICADOS } from "@/config/site";
-import { mensajePedido, precioVisible } from "@/lib/pedido";
+import {
+  mensajePedido,
+  precioVisible,
+  TARTA,
+  type Producto,
+} from "@/lib/pedido";
 import type { Periodo } from "@/lib/periodoPedido";
 
 interface Props {
@@ -45,9 +50,11 @@ interface Props {
   periodo?: Periodo;
   /** La nota debajo del calendario cuando hay `periodo`. */
   notaPeriodo?: string;
+  /** Cómo lo nombra el mensaje de WhatsApp. Por defecto, "tarta". */
+  producto?: Producto;
 }
 
-const { tarta, periodo, notaPeriodo } = Astro.props;
+const { tarta, periodo, notaPeriodo, producto = TARTA } = Astro.props;
 const [primero] = tarta.tamanos;
 
 // Con un solo tamaño no hay nada que elegir, así que no se pinta el selector.
@@ -59,6 +66,7 @@ const conSelector = tarta.tamanos.length > 1;
   data-pedido
   data-periodo={periodo ? JSON.stringify(periodo) : undefined}
   data-nombre={tarta.nombre}
+  data-producto={JSON.stringify(producto)}
   data-personas={primero.personas}
   data-precio={primero.precio}
   novalidate
@@ -177,7 +185,7 @@ const conSelector = tarta.tamanos.length > 1;
         botón que te saca de la página tiene que decir a dónde te lleva. */}
     <a
       data-cta
-      href={PEDIDO.enlace(mensajePedido(tarta.nombre))}
+      href={PEDIDO.enlace(mensajePedido(tarta.nombre, {}, producto))}
       target="_blank"
       rel="noopener noreferrer"
       class={`${BOTON} flex-1 sm:flex-none`}
@@ -246,6 +254,8 @@ const conSelector = tarta.tamanos.length > 1;
     mensajePedido,
     precioVisible,
     problemaFecha,
+    TARTA,
+    type Producto,
   } from "@/lib/pedido";
   import { alCargarPagina } from "@/lib/pagina";
   import {
@@ -260,6 +270,9 @@ const conSelector = tarta.tamanos.length > 1;
       "[data-pedido]",
     )) {
       const nombre = form.dataset.nombre ?? "";
+      const producto = form.dataset.producto
+        ? (JSON.parse(form.dataset.producto) as Producto)
+        : TARTA;
       const periodo = form.dataset.periodo
         ? (JSON.parse(form.dataset.periodo) as Periodo)
         : undefined;
@@ -294,11 +307,15 @@ const conSelector = tarta.tamanos.length > 1;
         const { personas, precio } = tamano().dataset;
         total.textContent = precioVisible(Number(precio) * unidades());
         cta.href = PEDIDO.enlace(
-          mensajePedido(nombre, {
-            personas,
-            cantidad: unidades(),
-            fecha: fecha.value || undefined,
-          }),
+          mensajePedido(
+            nombre,
+            {
+              personas,
+              cantidad: unidades(),
+              fecha: fecha.value || undefined,
+            },
+            producto,
+          ),
         );
       };
 

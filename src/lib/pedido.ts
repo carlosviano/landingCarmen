@@ -101,6 +101,28 @@ export interface DetallePedido {
 }
 
 /**
+ * Cómo se nombra lo que se pide en el mensaje: "la tarta", "una tarta", "2
+ * tartas". Los troncos de Navidad son masculinos y no son tartas, así que
+ * llevan el suyo (TRONCO).
+ */
+export interface Producto {
+  el: string;
+  uno: string;
+  varios: string;
+}
+
+export const TARTA: Producto = {
+  el: "la tarta",
+  uno: "una tarta",
+  varios: "tartas",
+};
+export const TRONCO: Producto = {
+  el: "el tronco",
+  uno: "un tronco",
+  varios: "troncos",
+};
+
+/**
  * El mensaje que se abre en WhatsApp. Sólo con el nombre es el de siempre; con
  * el detalle, dice tamaño, cantidad y fecha. La cantidad es orientativa: la
  * confirma Carmen hablando con el cliente, así que no tiene máximo.
@@ -108,12 +130,14 @@ export interface DetallePedido {
 export function mensajePedido(
   nombre: string,
   detalle: DetallePedido = {},
+  producto: Producto = TARTA,
 ): string {
   const { personas, cantidad = 1, fecha } = detalle;
   if (!personas && !fecha)
-    return `Hola Carmen, quería pedir la tarta «${nombre}».`;
+    return `Hola Carmen, quería pedir ${producto.el} «${nombre}».`;
 
-  const cuantas = cantidad === 1 ? "una tarta" : `${cantidad} tartas`;
+  const cuantas =
+    cantidad === 1 ? producto.uno : `${cantidad} ${producto.varios}`;
   const para = personas ? ` para ${personas} personas` : "";
   const cuando = fecha ? `, para el ${fechaLarga(fecha)}` : "";
   return `Hola Carmen, quería pedir ${cuantas} «${nombre}»${para}${cuando}.`;

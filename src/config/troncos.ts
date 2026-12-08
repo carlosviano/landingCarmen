@@ -34,6 +34,8 @@ export const TRONCOS = {
   titulo: "Troncos de Navidad",
   entradilla:
     "Por encargo hasta el 31 de diciembre, para recoger en el obrador el día que elijas del 10 al 31.",
+  /** Los trozos de la entradilla que van en negrita en /troncos: las fechas. */
+  destacados: ["hasta el 31 de diciembre", "del 10 al 31"],
   /** La pastilla de cada tarjeta y el título de la foto grande del listado. */
   pastilla: "Navidad",
   /**

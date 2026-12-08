@@ -16,6 +16,7 @@ import TextoRevelado from "@/components/TextoRevelado.astro";
 import Alergenos from "@/components/catalogo/Alergenos.astro";
 import ListaComponentes from "@/components/catalogo/ListaComponentes.astro";
 import Pedido from "@/components/catalogo/Pedido.astro";
+import { TRONCO } from "@/lib/pedido";
 import GaleriaTronco from "@/components/troncos/GaleriaTronco.astro";
 import { NAVIDAD } from "@/config/navidad";
 import { TRONCOS } from "@/config/troncos";
@@ -86,6 +87,7 @@ const { tronco: datos } = tronco;
           tarta={datos}
           periodo={TRONCOS.periodo}
           notaPeriodo={TRONCOS.recogida}
+          producto={TRONCO}
         />
       </div>
     </div>
