@@ -54,7 +54,7 @@ todas las fichas.
 
 1. **La carta:** tartas de temporada con precio cerrado.
 2. **Tartas personalizadas:** diseños a medida que se recogen en el obrador.
-3. **Eventos:** mesas dulces y pastelería para bodas, empresas y celebraciones.
+3. **Eventos:** mesas dulces y pastelería para bodas, bautizos, empresas y celebraciones.
 
 En los eventos, Carmen monta la mesa dulce en el lugar del evento (zona
 que cubre: `[POR CONFIRMAR]`).
@@ -68,11 +68,19 @@ WhatsApp o formulario. Recogida en el obrador, solo de lunes a viernes.
 |---|---|---|
 | Tartaleta de lima | /catalogo/limon-y-merengue | 4–6 p. 25 € · 8–10 p. 42 € |
 | Tartaleta de chocolate negro 70,5% | /catalogo/tartaleta-de-chocolate | 4–6 p. 27 € · 8–10 p. 45 € |
-| Pavlova de melocotón | /catalogo/pavlova-de-melocoton | 4–6 p. 25 € · 8–10 p. 42 € |
+| Tartaleta de chocolate y mandarina | /catalogo/chocolate-y-mandarina | 4–6 p. 27 € · 8–10 p. 45 € |
+| Pavlova de mango | /catalogo/pavlova-de-mango | 4–6 p. 25 € · 8–10 p. 42 € |
 | Tarta de la abuela | /catalogo/tarta-de-la-abuela | 4–6 p. 27 € · 8–10 p. 45 € |
 | Tarta de nueces de macadamia | /catalogo/nueces-de-macadamia | 8–10 p. 45 € |
 | Galleta XL | /catalogo/galleta | Tamaño único 16 € |
 | Paris-Brest | /catalogo/choux-de-avellana | 4–6 p. 27 € · 8–10 p. 45 € |
+
+## Troncos de Navidad (de `src/config/troncos.ts`, hasta el 2026-12-31)
+
+Bastón de Caramelo, Estrella de Oriente, Cascanueces y Solsticio de Navidad,
+en /troncos. Todos de 8–10 personas, a 47 €. Recogida del 10 al 31 de
+diciembre, de lunes a viernes; el 24 y el 31, de 10:00 a 14:30; el 25,
+cerrado.
 
 ## Carmen (para «Sobre Carmen», `Person` y prensa)
 

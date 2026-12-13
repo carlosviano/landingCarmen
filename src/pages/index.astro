@@ -1,5 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import { SEO_PORTADA } from "../config/portada";
 import Header from "../sections/Header.astro";
 import Hero from "../sections/Hero.astro";
 import HeroNavidad from "../sections/HeroNavidad.astro";
@@ -12,7 +13,7 @@ import Contacto from "../sections/Contacto.astro";
 import Footer from "../sections/Footer.astro";
 ---
 
-<Layout>
+<Layout titulo={SEO_PORTADA.titulo} descripcion={SEO_PORTADA.descripcion}>
   <Header />
   {/* En campaña de Navidad (config/navidad.ts), su hero en lugar del de siempre. */}
   {NAVIDAD.activa ? <HeroNavidad /> : <Hero />}

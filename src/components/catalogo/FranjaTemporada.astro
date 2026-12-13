@@ -58,7 +58,7 @@ const precio = (tarta: Tarta) => {
       <div class="mt-6 grid gap-4 md:mt-8 md:gap-6 lg:grid-cols-2">
         {nuevas.map(({ tarta, foto, recorte }) => (
           <a
-            href={`/catalogo/${tarta.id}`}
+            href={`/catalogo/${tarta.id}/`}
             data-revelar
             class="group grid grid-cols-[8.5rem_minmax(0,1fr)] overflow-hidden rounded-3xl bg-white shadow-lg shadow-black/5 ring-1 ring-taupe/60 sm:grid-cols-[12.5rem_minmax(0,1fr)] lg:min-h-72"
           >

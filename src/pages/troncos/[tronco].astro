@@ -20,7 +20,11 @@ import { TRONCO } from "@/lib/pedido";
 import GaleriaTronco from "@/components/troncos/GaleriaTronco.astro";
 import { NAVIDAD } from "@/config/navidad";
 import { TRONCOS } from "@/config/troncos";
-import { conFotos, type TroncoConFotos } from "@/lib/troncos";
+import {
+  conFotos,
+  descripcionSeoTronco,
+  type TroncoConFotos,
+} from "@/lib/troncos";
 
 export function getStaticPaths() {
   if (!NAVIDAD.activa) return [];
@@ -39,15 +43,15 @@ const { tronco: datos } = tronco;
 ---
 
 <Layout
-  titulo={datos.nombre}
-  descripcion={datos.descripcion}
+  titulo={TRONCOS.tituloSeoTronco(datos.nombre)}
+  descripcion={descripcionSeoTronco(datos)}
   imagen={tronco.foto}
 >
   <Header />
 
   <main class="mx-auto w-full max-w-7xl px-6 pb-15 lg:pb-17">
     <div class="pt-3 sm:pt-8">
-      <BotonVolver href="/troncos">Ver todos los troncos</BotonVolver>
+      <BotonVolver href="/troncos/">Ver todos los troncos</BotonVolver>
     </div>
 
     <div class="ficha py-6 lg:py-10">

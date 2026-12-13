@@ -27,7 +27,7 @@ Situación de partida, comprobada el 2026-10-15 con curl y leyendo el código:
   (`SERVICIOS.*.ruta` en `site.ts`, `TarjetaTarta.astro`,
   `[tarta].astro`, `Pedido.astro` y `MarcoSolicitud.astro`), así que cada
   clic da un salto de redirección.
-- `www` → dominio sin www: ya hace una 301. El `<proyecto>.pages.dev` de
+- `www` → dominio sin www: ya hace una 301. El `landingcarmen.pages.dev` de
   producción sirve la misma web sin redirigir (contenido duplicado).
 - `DIRECCION.portal` dice «Primera planta» y le falta «, local 7» (lo pide
   la spec 01).
@@ -49,14 +49,14 @@ Situación de partida, comprobada el 2026-10-15 con curl y leyendo el código:
 
 ## Pasos
 
-- [ ] 1. `site` + `@astrojs/sitemap` con filtro, canonical en el Layout y
+- [x] 1. `site` + `@astrojs/sitemap` con filtro, canonical en el Layout y
       `Sitemap:` en robots.txt.
-- [ ] 2. Enlaces internos con barra final.
-- [ ] 3. `DIRECCION.portal` → «Primera planta, local 7». Quitar el `TODO`
+- [x] 2. Enlaces internos con barra final.
+- [x] 3. `DIRECCION.portal` → «Primera planta, local 7». Quitar el `TODO`
       de las coordenadas. Regenerar el PDF de la carta si cambia la dirección
       que sale en él.
-- [ ] 4. Títulos y descripciones nuevos para cada página indexable.
-- [ ] 5. 301 de `<proyecto>.pages.dev` → `https://estimadacarmela.com` con
+- [x] 4. Títulos y descripciones nuevos para cada página indexable.
+- [x] 5. 301 de `landingcarmen.pages.dev` → `https://estimadacarmela.com` con
       Bulk Redirects (panel de Cloudflare, con aprobación de Carlos).
 - [ ] 6. PR a `staging`, revisión, y de ahí a `main`.
 
@@ -93,10 +93,65 @@ Situación de partida, comprobada el 2026-10-15 con curl y leyendo el código:
 - [ ] Cada página indexable lleva
       `<link rel="canonical" href="https://estimadacarmela.com/.../">`.
 - [ ] Ningún enlace interno da 308.
-- [ ] `curl -I https://<proyecto>.pages.dev/catalogo/` → 301 a
+- [x] `curl -I https://landingcarmen.pages.dev/catalogo/` → 301 a
       `https://estimadacarmela.com/catalogo/`.
 - [ ] `npm run check` y `npm run build` limpios.
 
 ## Registro
 
 - 2026-10-15. Spec creada con lo que había al empezar (ver Contexto).
+- 2026-10-16. Paso 1 hecho en `feat/seo-tecnico-base` (`a8ed06d`). Además
+  de lo previsto, el Layout tiene una prop `canonica` (por defecto `true`)
+  y el 404 la apaga, para no publicar un canonical a `/404`. Comprobado en
+  `dist/`: sitemap con 11 URLs, todas con barra; canonical bien en las
+  páginas; `robots.txt` con `Sitemap:` en un build con
+  `CF_PAGES_BRANCH=main`. Nota: [02-1](../notes/02-1-sitemap-canonical-robots.md).
+- 2026-10-16. Paso 2 hecho. `SERVICIOS.*.ruta` y `LEGAL` en `site.ts`, los
+  `href` de `config/legal/`, `TarjetaTarta`, `[tarta].astro`, `Pedido`,
+  `MarcoSolicitud` y `Alergenos` (`/condiciones/#alergenos`). En `dist/`
+  ya solo quedan sin barra los archivos (favicon, CSS, fuentes, PDF). Las
+  comparaciones de ruta (`middleware.ts`, `AvisoCarga`, el `<head>` del
+  Layout) ya quitaban la barra final, así que no cambian. El build avisa de
+  que el PDF de la carta está desactualizado porque `site.ts` entra en la
+  huella; el PDF no imprime rutas, así que se regenera en el paso 3 con la
+  dirección. Nota: [02-2](../notes/02-2-enlaces-con-barra.md).
+- 2026-10-16. Paso 3 hecho. `DIRECCION.portal` = «Primera planta, local 7»
+  (sale en el pie, el panel móvil, Contacto, aviso legal y condiciones);
+  `TODO` de las coordenadas quitado. La carta no imprime el portal, pero
+  `site.ts` entra en la huella: PDF regenerado (mismo tamaño) y huella
+  `29062bd6f800bed5`. El primer `npm run carta` falló por tiempo esperando
+  las fuentes; al repetirlo salió. Nota: [02-3](../notes/02-3-direccion-local-7.md).
+- 2026-10-16. Paso 4 hecho. Tipo `Seo` (`titulo`, `descripcion`) en
+  `site.ts`; campo `seo` en `catalogo.ts`, `eventos.ts` y
+  `personalizadas.ts`, `SEO_PORTADA` en `portada.ts` y
+  `CATALOGO.tituloSeoTarta(nombre)` para las fichas, cuya description es
+  la `descripcion` de cada tarta. Los `tituloPagina`/`entradillaPagina` no
+  cambian: siguen siendo el h1 y la entradilla. Palabras según la
+  investigación: «mesa dulce» y «tarta de boda» sí; «corner», «stand»,
+  «buffet» y «barra de postres» no tienen búsquedas en España. Eventos:
+  «Mesas dulces y tartas de boda para eventos en Málaga», con bautizos en
+  la description (añadido a `DATOS-NEGOCIO.md`). Comprobado en `dist/`: 11
+  páginas indexables con title y description propios. Se pasan de largo
+  el title de «Tartaleta de chocolate negro 70,5%» (75) y su description
+  (168); se acepta, Google corta el final. Los legales siguen con la
+  description por defecto: hay que darles una al publicarlos. Carta
+  regenerada (`site.ts` y `catalogo.ts` entran en la huella). Nota:
+  [02-4](../notes/02-4-titulos-y-descripciones.md).
+- 2026-10-16. Paso 5 hecho, por la API de Cloudflare con el OK de Carlos.
+  Lista de Bulk Redirects `pages_dev_a_dominio` (cuenta, no zona) con una
+  entrada: `landingcarmen.pages.dev/` → `https://estimadacarmela.com/`,
+  301, con subpath matching, preserve path suffix y preserve query string;
+  **sin** include subdomains, para no tocar staging ni las previews. La
+  activa la regla de la fase `http_request_redirect` de la cuenta, que no
+  existía. Comprobado con `curl`: `/catalogo/?x=1` → 301 a
+  `https://estimadacarmela.com/catalogo/?x=1`; staging sigue con su 302 al
+  login de Cloudflare Access (no da 200: está protegido); el dominio da
+  200 y `www` su 301. Para deshacerlo, desactivar esa regla. Nota:
+  [02-5](../notes/02-5-redireccion-pages-dev.md).
+- 2026-12-12. La rama se quedó sin mergear y `main` siguió (temporada,
+  troncos). Puesta al día en `feat/seo-base-navidad`. De nuevo: title y
+  description propios para `/troncos/` y cada tronco; barra final en los
+  enlaces nuevos (cabecera, hero de Navidad, franja de temporada, troncos);
+  `/troncos/` sale del sitemap con la campaña apagada; y arreglado
+  `/catalogo/pavlova-de-melocoton/`, que con barra final daba un 404 porque
+  `_redirects` solo tenía la versión sin barra. Carta regenerada.
