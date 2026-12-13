@@ -56,8 +56,8 @@ const sizesBanner = `(min-width: 1024px) ${anchoCubierto(banner, "min(40rem, 50v
 ---
 
 <Layout
-  titulo={TRONCOS.titulo}
-  descripcion={TRONCOS.entradilla}
+  titulo={TRONCOS.seo.titulo}
+  descripcion={TRONCOS.seo.descripcion}
   imagen={troncos[0]?.foto}
 >
   <Header />
@@ -113,7 +113,7 @@ const sizesBanner = `(min-width: 1024px) ${anchoCubierto(banner, "min(40rem, 50v
               rellenar
               tarta={tronco}
               foto={foto}
-              href={`/troncos/${tronco.id}`}
+              href={`/troncos/${tronco.id}/`}
               pastilla={TRONCOS.pastilla}
               numero={i + 1}
               nivel={2}

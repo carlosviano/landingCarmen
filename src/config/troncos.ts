@@ -12,6 +12,7 @@
 //
 // Si la campaña está apagada (config/navidad.ts) nada de esto se publica.
 import type { Tarta } from "./catalogo";
+import type { Seo } from "./site";
 
 export interface Tronco extends Omit<Tarta, "recorte"> {
   /** La foto de cerca, la real, que acompaña en la ficha a la de nieve. */
@@ -32,6 +33,15 @@ const capas = (...nombres: string[]) =>
 export const TRONCOS = {
   antetitulo: "Navidad en el obrador",
   titulo: "Troncos de Navidad",
+  // El <title> y la description de /troncos (ver `Seo`). Si cambian el precio,
+  // las personas o las fechas, se cambian también aquí.
+  seo: {
+    titulo: "Troncos de Navidad por encargo en Málaga",
+    descripcion:
+      "Cuatro troncos de Navidad para 8–10 personas, a 47 €. Encárgalos hasta el 31 de diciembre y recógelos en el obrador de El Palo, Málaga.",
+  } satisfies Seo,
+  /** El <title> de la ficha de cada tronco, a partir de su nombre. */
+  tituloSeoTronco: (nombre: string) => `${nombre}, tronco de Navidad en Málaga`,
   entradilla:
     "Por encargo hasta el 31 de diciembre, para recoger en el obrador el día que elijas del 10 al 31.",
   /** Los trozos de la entradilla que van en negrita en /troncos: las fechas. */

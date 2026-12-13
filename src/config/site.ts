@@ -45,7 +45,9 @@ export interface FranjaHorario {
 // Contacto con la calle de titular— y siguen saliendo todas de aquí.
 export const DIRECCION: Direccion = {
   calle: "Escultor Marín Higuero, 6",
-  portal: "Primera planta",
+  // Con el local: el de al lado (el 8) tiene su propia ficha en Google, y sin
+  // el número no hay forma de saber cuál es.
+  portal: "Primera planta, local 7",
   cp: "29017",
   ciudad: "Málaga",
 };
@@ -59,8 +61,8 @@ const DIRECCION_POSTAL = `Calle ${DIRECCION.calle}, ${DIRECCION.cp} ${DIRECCION.
 const WHATSAPP_VISIBLE = "+34 674 99 58 11";
 const WHATSAPP_URL = `https://wa.me/${WHATSAPP_VISIBLE.replace(/\D/g, "")}`;
 
-// TODO: confirmar que es esta calle. Coordenadas del portal resueltas contra
-// Nominatim (OpenStreetMap). Ojo: existe otra "Calle Escultor Marín Higuero"
+// Coordenadas del portal resueltas contra Nominatim (OpenStreetMap), y
+// confirmadas. Ojo: existe otra "Calle Escultor Marín Higuero"
 // en Arriate, también en Málaga, pero allí no hay número 6.
 //
 // Ya no se usan para pintar nada: el mapa es una imagen estática. Se quedan
@@ -98,12 +100,24 @@ export const LEGALES_PUBLICADOS = false;
 // enlace a una página que no está es peor que no tenerlo.
 export const LEGAL: NavItem[] = LEGALES_PUBLICADOS
   ? [
-      { label: "Aviso legal", href: "/aviso-legal" },
-      { label: "Condiciones", href: "/condiciones" },
-      { label: "Privacidad", href: "/privacidad" },
-      { label: "Cookies", href: "/cookies" },
+      { label: "Aviso legal", href: "/aviso-legal/" },
+      { label: "Condiciones", href: "/condiciones/" },
+      { label: "Privacidad", href: "/privacidad/" },
+      { label: "Cookies", href: "/cookies/" },
     ]
   : [];
+
+/**
+ * Lo que ven los buscadores de una página: el <title> (el Layout le añade
+ * " · Estimada Carmela") y la description, que es el texto gris bajo el
+ * enlace en Google. Va aparte del titular y la entradilla de la página
+ * porque no sirven para lo mismo: el titular se escribe para quien ya está
+ * dentro, y esto para quien busca "tartas en Málaga" y aún no ha entrado.
+ */
+export interface Seo {
+  titulo: string;
+  descripcion: string;
+}
 
 export const SITE = {
   nombre: "Estimada Carmela",
@@ -134,15 +148,15 @@ export interface Servicio {
 // "La carta" y no "Catálogo": es como se llama la página (/catalogo se queda
 // como URL para no romper enlaces ya compartidos).
 export const SERVICIOS = {
-  carta: { nombre: "La carta", ruta: "/catalogo", ancla: "carta" },
+  carta: { nombre: "La carta", ruta: "/catalogo/", ancla: "carta" },
   // Las tartas a medida que diseña Carmela y se recogen en el obrador
   // (ver ESPECIALES).
   personalizadas: {
     nombre: "Personalizadas",
-    ruta: "/personalizadas",
+    ruta: "/personalizadas/",
     ancla: "personalizadas",
   },
-  eventos: { nombre: "Eventos", ruta: "/eventos", ancla: "eventos" },
+  eventos: { nombre: "Eventos", ruta: "/eventos/", ancla: "eventos" },
 } as const satisfies Record<string, Servicio>;
 
 // Los servicios van primero y en el orden de la portada: el menú se lee de

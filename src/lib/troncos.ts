@@ -20,3 +20,14 @@ export function conFotos(tronco: Tronco): TroncoConFotos {
 }
 
 export const troncosConFotos = () => TRONCOS.troncos.map(conFotos);
+
+/**
+ * La description de la ficha para los buscadores. La `descripcion` del tronco
+ * es media frase ("Para los chocolateros.") y fuera de la ficha no dice qué
+ * es. Precio y personas van delante: si Google corta, corta el relleno.
+ */
+export function descripcionSeoTronco({ tamanos, componentes }: Tronco) {
+  const [{ personas, precio }] = tamanos;
+  const capas = componentes.map(({ etiqueta }) => etiqueta.toLowerCase());
+  return `Tronco de Navidad para ${personas} personas, ${precio} €, por encargo en Málaga. Con ${new Intl.ListFormat("es").format(capas)}.`;
+}
