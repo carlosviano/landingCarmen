@@ -78,7 +78,7 @@ WhatsApp o formulario. Recogida en el obrador, solo de lunes a viernes.
 ## Troncos de Navidad (de `src/config/troncos.ts`, hasta el 2026-12-31)
 
 Bastón de Caramelo, Estrella de Oriente, Cascanueces y Solsticio de Navidad,
-en /troncos. Todos de 8–10 personas, a 47 €. Recogida del 10 al 31 de
+en /troncos. Todos de 8–10 personas (el Cascanueces, de 8–9), a 47 €. Recogida del 10 al 31 de
 diciembre, de lunes a viernes; el 24 y el 31, de 10:00 a 14:30; el 25,
 cerrado.
 

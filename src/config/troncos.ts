@@ -23,6 +23,7 @@ export interface Tronco extends Omit<Tarta, "recorte"> {
 /**
  * Todos los troncos son de un solo tamaño y un solo precio. Con un tamaño, el
  * pedido no pinta selector; las personas salen en la tarjeta y en la ficha.
+ * El Cascanueces es algo más pequeño y lleva el suyo.
  */
 const UNICO: Tronco["tamanos"] = [{ personas: "8–10", precio: 47 }];
 
@@ -110,7 +111,7 @@ export const TRONCOS = {
       alt: "Tronco Cascanueces, de chocolate con leche con un cascanueces en relieve, sobre nieve.",
       detalle: "tronco-cascanueces-detalle.jpg",
       altDetalle: "El Cascanueces de cerca.",
-      tamanos: UNICO,
+      tamanos: [{ personas: "8–9", precio: 47 }],
       componentes: capas(
         "Decoración en terciopelo de chocolate con leche",
         "Bizcocho de almendra",
